@@ -243,12 +243,17 @@ function apply(){
  F=W.filter(matches);chips();sky();
  W.forEach(w=>{const m=markers[w.id];const on=F.includes(w);m.setStyle({opacity:on?1:.25,fillOpacity:on?.9:.12,radius:on?7:4});if(on)m.bringToFront()});
  if(!cur||!F.includes(cur)){if(F.length)show(F[0],false);else empty()}else show(cur,false);gallery()}
+let galIO=null;
 function gallery(){
  const ord={"清晨":0,"日間":1,"黃昏":2,"深夜":3};
  const G=F.filter(w=>w.th).sort((a,b)=>ord[a.p]-ord[b.p]||a.id-b.id);
  document.getElementById("galcount").textContent=`${G.length} 張照片`;
  const g=document.getElementById("gal");
- g.innerHTML=G.length?G.map(w=>`<button type="button" class="g" data-id="${w.id}" aria-current="${cur&&cur.id===w.id}" aria-label="${esc(w.t)}，${esc(w.p)}，在地圖上顯示"><img src="${esc(w.th)}" alt="" loading="lazy" decoding="async"><span><i class="dot" style="background:${COL[w.p]}"></i><b>${esc(w.t)}</b></span></button>`).join(""):`<p class="small">沒有符合條件的照片。</p>`;
+ g.innerHTML=G.length?G.map(w=>`<button type="button" class="g" data-id="${w.id}" aria-current="${cur&&cur.id===w.id}" aria-label="${esc(w.t)}，${esc(w.p)}，在地圖上顯示"><img data-src="${esc(w.th)}" alt="" decoding="async"><span><i class="dot" style="background:${COL[w.p]}"></i><b>${esc(w.t)}</b></span></button>`).join(""):`<p class="small">沒有符合條件的照片。</p>`;
+ const imgs=g.querySelectorAll("img[data-src]");const load=i=>{i.src=i.dataset.src;i.removeAttribute("data-src")};
+ if(galIO)galIO.disconnect();
+ if("IntersectionObserver" in window){galIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){load(e.target);galIO.unobserve(e.target)}}),{rootMargin:"600px 0px"});imgs.forEach(i=>galIO.observe(i))}
+ else imgs.forEach(load);
 }
 function markGal(){document.querySelectorAll("#gal .g").forEach(b=>b.setAttribute("aria-current",cur&&b.dataset.id==cur.id))}
 function empty(){document.getElementById("reader").innerHTML=`<p class="small">沒有符合條件的作品。試著清除搜尋字詞，或改選「全部」時段。</p>`}
