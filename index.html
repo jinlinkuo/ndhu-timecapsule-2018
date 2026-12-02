@@ -244,6 +244,8 @@ function apply(){
  W.forEach(w=>{const m=markers[w.id];const on=F.includes(w);m.setStyle({opacity:on?1:.25,fillOpacity:on?.9:.12,radius:on?7:4});if(on)m.bringToFront()});
  if(!cur||!F.includes(cur)){if(F.length)show(F[0],false);else empty()}else show(cur,false);gallery()}
 let galIO=null;
+function goTo(el){const rm=matchMedia("(prefers-reduced-motion:reduce)").matches;const y=()=>el.getBoundingClientRect().top+scrollY;
+ scrollTo({top:y(),behavior:rm?"auto":"smooth"});setTimeout(()=>{if(Math.abs(el.getBoundingClientRect().top)>4)scrollTo(0,y())},900)}
 function gallery(){
  const ord={"清晨":0,"日間":1,"黃昏":2,"深夜":3};
  const G=F.filter(w=>w.th).sort((a,b)=>ord[a.p]-ord[b.p]||a.id-b.id);
@@ -296,18 +298,18 @@ function kw(){
  document.getElementById("kMount").textContent=mt.length;document.getElementById("kSky").textContent=sk.length;
  const link=(ids,el)=>{document.getElementById(el).innerHTML=ids.map(id=>W.find(w=>w.id===id)).filter(Boolean).map(w=>`<a href="#w${w.id}" data-id="${w.id}"><span class="dot" style="display:inline-block;background:${COL[w.p]};margin-right:6px"></span>${esc(w.t)}</a>`).join("")};
  link([39,75,114,129,164,47,86,21],"gazeChips");link([73,33,176,42,143,8,125,119],"otherChips");
- document.querySelectorAll(".chips a").forEach(a=>a.onclick=e=>{e.preventDefault();const w=W.find(x=>x.id==a.dataset.id);S.per="";S.zone="";S.q="";document.getElementById("q").value="";document.getElementById("zone").value="";apply();show(w);document.getElementById("mapwrap").scrollIntoView({behavior:"smooth"})})}
+ document.querySelectorAll(".chips a").forEach(a=>a.onclick=e=>{e.preventDefault();const w=W.find(x=>x.id==a.dataset.id);S.per="";S.zone="";S.q="";document.getElementById("q").value="";document.getElementById("zone").value="";apply();show(w);goTo(document.querySelector(".stage"))})}
 function fromHash(h){const m=(typeof h==="string"?h:location.hash).match(/^#w(\d+)$/);if(!m)return false;const w=W.find(x=>x.id==m[1]);if(w){show(w);return true}return false}
 fetch("works.json").then(r=>r.json()).then(d=>{
  W=d;const h0=location.hash;
- W.forEach(w=>{const m=L.circleMarker([w.lat,w.lon],{radius:7,color:"#fff",weight:1.5,fillColor:COL[w.p],fillOpacity:.9}).addTo(map);m.on("click",()=>{show(w);if(innerWidth<=860)document.getElementById("reader").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})});markers[w.id]=m});
+ W.forEach(w=>{const m=L.circleMarker([w.lat,w.lon],{radius:7,color:"#fff",weight:1.5,fillColor:COL[w.p],fillOpacity:.9}).addTo(map);m.on("click",()=>{show(w);if(innerWidth<=860)goTo(document.getElementById("reader"))});markers[w.id]=m});
  const nc=W.filter(w=>w.c.length).length;document.querySelector("#kpi div:nth-child(2) b").textContent=Math.round(nc/W.length*100)+"%";
  zones();mini();kw();apply();fromHash(h0);
  document.getElementById("zone").onchange=e=>{S.zone=e.target.value;apply()};
  let t;document.getElementById("q").oninput=e=>{clearTimeout(t);t=setTimeout(()=>{S.q=e.target.value.trim();apply()},200)};
  addEventListener("hashchange",fromHash);
  document.getElementById("gal").addEventListener("click",e=>{const b=e.target.closest(".g");if(!b)return;const w=W.find(x=>x.id==b.dataset.id);if(!w)return;show(w);
-  document.querySelector(".stage").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});setTimeout(()=>map.invalidateSize(),400)});
+  goTo(document.querySelector(".stage"));setTimeout(()=>map.invalidateSize(),400)});
  document.addEventListener("keydown",e=>{if(e.target.matches("input,select"))return;if(e.key==="ArrowRight"&&cur){const i=F.indexOf(cur);show(F[(i+1)%F.length])}if(e.key==="ArrowLeft"&&cur){const i=F.indexOf(cur);show(F[(i-1+F.length)%F.length])}});
  new MutationObserver(sky).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 }).catch(()=>{document.getElementById("reader").innerHTML=`<p class="small">資料載入失敗，請重新整理頁面。</p>`});
