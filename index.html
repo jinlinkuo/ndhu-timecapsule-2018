@@ -243,7 +243,7 @@ function show(w,pan=true){
  const go=k=>{if(!F.length)return;show(F[(i+k+F.length)%F.length])};
  r.querySelector("#prev").onclick=()=>go(-1);r.querySelector("#next").onclick=()=>go(1);
  r.querySelector("#rand").onclick=()=>show(F[Math.floor(Math.random()*F.length)]);
- r.scrollTop=0;try{history.replaceState(null,"","#w"+w.id)}catch(e){}}
+ r.scrollTop=0;if(pan){try{history.replaceState(null,"","#w"+w.id)}catch(e){}}}
 function mini(){
  const lat0=23.897,lon0=121.542,k=Math.cos(lat0*Math.PI/180)*111320;
  const P=W.map(w=>({x:(w.lon-lon0)*k,y:(w.lat-lat0)*110574,p:w.p}));
