@@ -182,7 +182,7 @@ footer{padding:24px max(4vw,16px) 40px;font-size:13px;color:var(--mute);border-t
         <li>移除所有學號與姓名。作者只標示系別與年級；同系同年級不足 3 人時只標示系別，系別不足 3 人時標示為「其他系所」。</li>
         <li>交流園地的留言保留內容、移除署名，以匿名的同學回應呈現；授課教師的回覆另行標示。</li>
         <li>移除可能連到個人帳號的分享連結（雲端硬碟）；新聞連結予以保留。</li>
-        <li>照片經協作發起者逐張檢視後，縮為長邊 1600 像素存於本站；每篇作品仍保留原平台的原始照片連結。</li>
+        <li>照片經協作發起者逐張檢視後，縮為長邊 1600 像素存於本站。</li>
       </ul>
       <p class="small">方法限制：點位由同學自行標定，可能是拍攝位置，也可能是被攝物位置；時段為自填；所有作品皆寫於 12 月；分區是依座標與文字推定的近似分區。</p>
     </div>
@@ -234,12 +234,12 @@ function show(w,pan=true){
  const i=F.indexOf(w);const r=document.getElementById("reader");
  r.innerHTML=`<div class="meta"><span class="tag"><span class="dot" style="background:${COL[w.p]}"></span>${esc(w.p)}</span><span>${esc(zoneName(w.z))}</span><span>${esc(w.a)}</span><span>${esc(w.dt)}</span></div>
  <h2>${esc(w.t)}</h2>${w.cap?`<p class="cap">${esc(w.cap)}</p>`:""}
- ${w.img||w.ph?`<figure class="ph">${w.img?`<img alt="${esc(w.t)}的照片" decoding="async" src="${esc(w.img)}">`:""}${w.ph?`<a href="${esc(w.ph)}">於原平台檢視原始照片</a>`:""}</figure>`:""}
+ ${w.img?`<figure class="ph"><img alt="${esc(w.t)}的照片" decoding="async" src="${esc(w.img)}"></figure>`:""}
  ${w.txt?`<p class="poem">${esc(w.txt)}</p>`:`<p class="small">（未填寫空間敘事）</p>`}
  ${w.u?`<p class="small">延伸連結：<a href="${esc(w.u)}">${esc(w.ud||w.u)}</a></p>`:""}
  ${w.c.length?`<div class="cm"><h3>交流園地 · ${w.c.length} 則回應</h3>${w.c.map(c=>`<p>${esc(c)}</p>`).join("")}</div>`:""}
  <div class="nav"><button type="button" id="prev">上一篇</button><button type="button" id="next">下一篇</button><button type="button" id="rand">隨機一篇</button><span>${i+1} / ${F.length}</span></div>`;
- const img=r.querySelector("img");if(img)img.onerror=()=>img.remove();
+ const img=r.querySelector(".ph img");if(img)img.onerror=()=>img.closest("figure").remove();
  const go=k=>{if(!F.length)return;show(F[(i+k+F.length)%F.length])};
  r.querySelector("#prev").onclick=()=>go(-1);r.querySelector("#next").onclick=()=>go(1);
  r.querySelector("#rand").onclick=()=>show(F[Math.floor(Math.random()*F.length)]);
