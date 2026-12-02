@@ -234,7 +234,7 @@ function show(w,pan=true){
  const i=F.indexOf(w);const r=document.getElementById("reader");
  r.innerHTML=`<div class="meta"><span class="tag"><span class="dot" style="background:${COL[w.p]}"></span>${esc(w.p)}</span><span>${esc(zoneName(w.z))}</span><span>${esc(w.a)}</span><span>${esc(w.dt)}</span></div>
  <h2>${esc(w.t)}</h2>${w.cap?`<p class="cap">${esc(w.cap)}</p>`:""}
- ${w.ph?`<figure class="ph"><img alt="${esc(w.t)}的照片" loading="lazy" src="${esc(w.ph)}"><a href="${esc(w.ph)}">於原平台檢視照片（另開視窗）</a></figure>`:""}
+ ${w.img||w.ph?`<figure class="ph">${w.img?`<img alt="${esc(w.t)}的照片" loading="lazy" src="${esc(w.img)}">`:""}${w.ph?`<a href="${esc(w.ph)}">於原平台檢視原始照片</a>`:""}</figure>`:""}
  ${w.txt?`<p class="poem">${esc(w.txt)}</p>`:`<p class="small">（未填寫空間敘事）</p>`}
  ${w.u?`<p class="small">延伸連結：<a href="${esc(w.u)}">${esc(w.ud||w.u)}</a></p>`:""}
  ${w.c.length?`<div class="cm"><h3>交流園地 · ${w.c.length} 則回應</h3>${w.c.map(c=>`<p>${esc(c)}</p>`).join("")}</div>`:""}
