@@ -76,6 +76,7 @@ footer{padding:24px max(4vw,16px) 40px;font-size:13px;color:var(--mute);border-t
 .leaflet-pane{z-index:400}.leaflet-tile-pane{z-index:200}.leaflet-overlay-pane{z-index:400}.leaflet-marker-pane{z-index:600}
 .leaflet-overlay-pane svg{max-width:none!important;max-height:none!important}
 .leaflet-zoom-animated{transform-origin:0 0}.leaflet-zoom-anim .leaflet-zoom-animated{transition:transform .25s cubic-bezier(0,0,.25,1)}
+.leaflet-pane>svg path,.leaflet-tile-container,.leaflet-marker-icon{pointer-events:none}.leaflet-pane>svg path.leaflet-interactive{pointer-events:visiblePainted;pointer-events:auto}
 .leaflet-interactive{cursor:pointer}.leaflet-grab{cursor:grab}.leaflet-dragging .leaflet-grab{cursor:grabbing}
 .leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none}.leaflet-top{top:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}.leaflet-right{right:0}
 .leaflet-control{position:relative;z-index:800;pointer-events:auto;float:left;clear:both}.leaflet-right .leaflet-control{float:right}
@@ -270,7 +271,7 @@ function kw(){
 function fromHash(h){const m=(typeof h==="string"?h:location.hash).match(/^#w(\d+)$/);if(!m)return false;const w=W.find(x=>x.id==m[1]);if(w){show(w);return true}return false}
 fetch("works.json").then(r=>r.json()).then(d=>{
  W=d;const h0=location.hash;
- W.forEach(w=>{const m=L.circleMarker([w.lat,w.lon],{radius:7,color:"#fff",weight:1.5,fillColor:COL[w.p],fillOpacity:.9}).addTo(map);m.on("click",()=>show(w));markers[w.id]=m});
+ W.forEach(w=>{const m=L.circleMarker([w.lat,w.lon],{radius:7,color:"#fff",weight:1.5,fillColor:COL[w.p],fillOpacity:.9}).addTo(map);m.on("click",()=>{show(w);if(innerWidth<=860)document.getElementById("reader").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})});markers[w.id]=m});
  const nc=W.filter(w=>w.c.length).length;document.querySelector("#kpi div:nth-child(2) b").textContent=Math.round(nc/W.length*100)+"%";
  zones();mini();kw();apply();fromHash(h0);
  document.getElementById("zone").onchange=e=>{S.zone=e.target.value;apply()};
