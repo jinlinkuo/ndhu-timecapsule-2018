@@ -3,6 +3,7 @@
 ## 檔案
 - `index.html`：網站主頁（地圖、閱讀欄、導讀）
 - `works.json`：去識別化後的 161 篇作品資料
+- `photos/`：作品照片（長邊 1600px）；`thumbs/`：照片集縮圖（長邊 480px）
 
 ## 部署到 GitHub Pages
 1. 新建一個 repository（例如 `ndhu-timecapsule-2018`），上傳 `index.html` 與 `works.json`。

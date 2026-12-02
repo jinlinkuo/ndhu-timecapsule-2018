@@ -67,6 +67,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .chips a{font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:18px;padding:6px 12px;background:var(--panel)}
 ol.q{padding-left:1.3em;margin:0}ol.q li{margin:0 0 10px}
 .small{font-size:14px;color:var(--mute)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:16px}
+.g{padding:0;border:0;background:none;color:var(--ink);cursor:pointer;text-align:left;font:inherit;border-radius:10px}
+.g img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--sky);transition:transform .2s ease}
+.g:hover img{transform:scale(1.02)}
+.g[aria-current=true] img{outline:3px solid var(--ink);outline-offset:2px}
+.g span{display:flex;gap:6px;align-items:center;font-size:13px;line-height:1.35;margin-top:6px}
+.g span b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.galhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;justify-content:space-between}
+.galhead h2{font:600 clamp(24px,2.8vw,32px)/1.2 "Noto Serif TC",serif;margin:0}
+@media(prefers-reduced-motion:reduce){.g img{transition:none}}
 footer{padding:24px max(4vw,16px) 40px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
 .zl{font:500 12px "Noto Sans TC",sans-serif;color:var(--mute);white-space:nowrap;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg);pointer-events:none}
 .leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-layer{position:absolute;left:0;top:0}
@@ -117,9 +127,15 @@ footer{padding:24px max(4vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   </article>
 </section>
 
+<section class="band" id="gallery" aria-label="照片集"><div class="wrap">
+  <div class="galhead"><h2>照片集</h2><p class="small" id="galcount" style="margin:0"></p></div>
+  <p class="small" style="margin:6px 0 0">縮圖依目前的時段、分區與搜尋條件篩選；點選照片即可在地圖上定位，並於閱讀欄顯示全文。</p>
+  <div class="gal" id="gal"></div>
+</div></section>
+
 <main class="band"><div class="wrap">
   <nav class="toc" aria-label="導讀章節">
-    <a href="#about">這份膠囊</a><a href="#day">一天的重心</a><a href="#whose">誰的校園</a><a href="#gaze">凝視遠方</a><a href="#others">非人的鄰居與事件</a><a href="#read">閱讀提問</a><a href="#data">資料與去識別</a>
+    <a href="#gallery">照片集</a><a href="#about">這份膠囊</a><a href="#day">一天的重心</a><a href="#whose">誰的校園</a><a href="#gaze">凝視遠方</a><a href="#others">非人的鄰居與事件</a><a href="#read">閱讀提問</a><a href="#data">資料與去識別</a>
   </nav>
 
   <section class="sec" id="about">
@@ -226,7 +242,15 @@ function sky(){const p=PER.find(x=>x[0]===S.per);document.getElementById("mapwra
 function apply(){
  F=W.filter(matches);chips();sky();
  W.forEach(w=>{const m=markers[w.id];const on=F.includes(w);m.setStyle({opacity:on?1:.25,fillOpacity:on?.9:.12,radius:on?7:4});if(on)m.bringToFront()});
- if(!cur||!F.includes(cur)){if(F.length)show(F[0],false);else empty()}else show(cur,false)}
+ if(!cur||!F.includes(cur)){if(F.length)show(F[0],false);else empty()}else show(cur,false);gallery()}
+function gallery(){
+ const ord={"清晨":0,"日間":1,"黃昏":2,"深夜":3};
+ const G=F.filter(w=>w.th).sort((a,b)=>ord[a.p]-ord[b.p]||a.id-b.id);
+ document.getElementById("galcount").textContent=`${G.length} 張照片`;
+ const g=document.getElementById("gal");
+ g.innerHTML=G.length?G.map(w=>`<button type="button" class="g" data-id="${w.id}" aria-current="${cur&&cur.id===w.id}" aria-label="${esc(w.t)}，${esc(w.p)}，在地圖上顯示"><img src="${esc(w.th)}" alt="" loading="lazy" decoding="async"><span><i class="dot" style="background:${COL[w.p]}"></i><b>${esc(w.t)}</b></span></button>`).join(""):`<p class="small">沒有符合條件的照片。</p>`;
+}
+function markGal(){document.querySelectorAll("#gal .g").forEach(b=>b.setAttribute("aria-current",cur&&b.dataset.id==cur.id))}
 function empty(){document.getElementById("reader").innerHTML=`<p class="small">沒有符合條件的作品。試著清除搜尋字詞，或改選「全部」時段。</p>`}
 function show(w,pan=true){
  if(cur&&markers[cur.id])markers[cur.id].setStyle({weight:1.5,color:"#fff"});
@@ -244,7 +268,7 @@ function show(w,pan=true){
  const go=k=>{if(!F.length)return;show(F[(i+k+F.length)%F.length])};
  r.querySelector("#prev").onclick=()=>go(-1);r.querySelector("#next").onclick=()=>go(1);
  r.querySelector("#rand").onclick=()=>show(F[Math.floor(Math.random()*F.length)]);
- r.scrollTop=0;if(pan){try{history.replaceState(null,"","#w"+w.id)}catch(e){}}}
+ markGal();r.scrollTop=0;if(pan){try{history.replaceState(null,"","#w"+w.id)}catch(e){}}}
 function mini(){
  const lat0=23.897,lon0=121.542,k=Math.cos(lat0*Math.PI/180)*111320;
  const P=W.map(w=>({x:(w.lon-lon0)*k,y:(w.lat-lat0)*110574,p:w.p}));
@@ -277,6 +301,8 @@ fetch("works.json").then(r=>r.json()).then(d=>{
  document.getElementById("zone").onchange=e=>{S.zone=e.target.value;apply()};
  let t;document.getElementById("q").oninput=e=>{clearTimeout(t);t=setTimeout(()=>{S.q=e.target.value.trim();apply()},200)};
  addEventListener("hashchange",fromHash);
+ document.getElementById("gal").addEventListener("click",e=>{const b=e.target.closest(".g");if(!b)return;const w=W.find(x=>x.id==b.dataset.id);if(!w)return;show(w);
+  document.querySelector(".stage").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});setTimeout(()=>map.invalidateSize(),400)});
  document.addEventListener("keydown",e=>{if(e.target.matches("input,select"))return;if(e.key==="ArrowRight"&&cur){const i=F.indexOf(cur);show(F[(i+1)%F.length])}if(e.key==="ArrowLeft"&&cur){const i=F.indexOf(cur);show(F[(i-1+F.length)%F.length])}});
  new MutationObserver(sky).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 }).catch(()=>{document.getElementById("reader").innerHTML=`<p class="small">資料載入失敗，請重新整理頁面。</p>`});
